@@ -831,8 +831,9 @@ export default function App() {
                           <span style={{fontWeight:600, color:"#2B2620"}}>{s.nombre}</span>
                           <span style={{color:"#8A8170"}}>{s.quien?`${s.quien} · `:""}{t.label} · {fmt(s.desde)} a {fmt(s.hasta)}</span>
                           <span style={{color:"#5C5448", fontSize:11.5, marginLeft:"auto", textAlign:"right", lineHeight:1.35}}>
-                            <span style={{whiteSpace:"nowrap"}}>Cargada {fmtFechaLocal(s.creada)}</span>
-                            {s.modificada && <><br/><span style={{whiteSpace:"nowrap", color:"#B5562A", fontWeight:600}}>Editada {fmtFechaLocal(s.modificada)}</span></>}
+                            {s.modificada
+                              ? <span style={{whiteSpace:"nowrap", color:"#B5562A", fontWeight:600}}>Editada {fmtFechaLocal(s.modificada)}</span>
+                              : <span style={{whiteSpace:"nowrap"}}>Cargada {fmtFechaLocal(s.creada)}</span>}
                           </span>
                           {!esSoloLectura && (esAdmin || s.nombre.trim().toLowerCase() === nombre.trim().toLowerCase()) && (
                             <div style={{display:"flex", gap:4}}>
