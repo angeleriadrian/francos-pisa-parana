@@ -60,6 +60,13 @@ function fmt(dateStr) {
   const [y, m, d] = dateStr.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
+// Fecha (dd/mm/aaaa) de un timestamp ISO, en la hora local del celular
+function fmtFechaLocal(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+}
 function daysInMonth(year, month) { return new Date(year, month + 1, 0).getDate(); }
 function firstWeekdayMon0(year, month) { const d = new Date(year, month, 1).getDay(); return d === 0 ? 6 : d - 1; }
 function dateRange(start, end) {
@@ -409,6 +416,7 @@ export default function App() {
         hasta: form.hasta,
         estado: "aprobada",
         creada: editando ? editando.creada : new Date().toISOString(),
+        modificada: editando ? new Date().toISOString() : null,
       };
       const newId = editando ? editando.id : uid();
       // Si estamos editando, borramos la vieja primero (si el id cambió) y guardamos la nueva
@@ -822,7 +830,10 @@ export default function App() {
                           <span style={{width:9, height:9, borderRadius:2, background:t.color, flexShrink:0}}/>
                           <span style={{fontWeight:600, color:"#2B2620"}}>{s.nombre}</span>
                           <span style={{color:"#8A8170"}}>{s.quien?`${s.quien} · `:""}{t.label} · {fmt(s.desde)} a {fmt(s.hasta)}</span>
-                          <span style={{color:"#B0BAB9", fontSize:11.5, marginLeft:"auto", whiteSpace:"nowrap"}}>{s.creada ? fmt(new Date(s.creada).toISOString()) : "—"}</span>
+                          <span style={{color:"#5C5448", fontSize:11.5, marginLeft:"auto", textAlign:"right", lineHeight:1.35}}>
+                            <span style={{whiteSpace:"nowrap"}}>Cargada {fmtFechaLocal(s.creada)}</span>
+                            {s.modificada && <><br/><span style={{whiteSpace:"nowrap", color:"#B5562A", fontWeight:600}}>Editada {fmtFechaLocal(s.modificada)}</span></>}
+                          </span>
                           {!esSoloLectura && (esAdmin || s.nombre.trim().toLowerCase() === nombre.trim().toLowerCase()) && (
                             <div style={{display:"flex", gap:4}}>
                               <button onClick={() => {

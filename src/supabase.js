@@ -6,7 +6,7 @@ const SUPABASE_KEY = "sb_publishable_YRhnNnhJbQs8AwHXF8fZZw_m52Oe3Wp";
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const COLUMNAS = ["nombre", "quien", "tipo", "desde", "hasta", "estado", "creada"];
+const COLUMNAS = ["nombre", "quien", "tipo", "desde", "hasta", "estado", "creada", "modificada"];
 
 // Escucha la tabla de solicitudes: carga todo y vuelve a cargar ante cualquier cambio
 export function escucharSolicitudes(onDatos, onError) {
