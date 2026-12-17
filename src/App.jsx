@@ -912,13 +912,16 @@ export default function App() {
               const regulares = personas.filter(p => !CUENTAS_COMPARTIDAS[p.trim().toLowerCase()]);
               const pNav = regulares.filter(p => solicitudes.some(s => s.nombre === p && s.tipo === "navidad" && s.estado !== "rechazada" && dateRange(s.desde, s.hasta).some(d => d.startsWith(claveMesActual))));
               const pAn = regulares.filter(p => solicitudes.some(s => s.nombre === p && s.tipo === "anio_nuevo" && s.estado !== "rechazada" && dateRange(s.desde, s.hasta).some(d => d.startsWith(claveMesActual))));
-              // Cuentas compartidas (Karp/Suarez): figura automáticamente quien tenga licencia esos días
+              // Cuentas compartidas (Karp/Suarez): figura automáticamente quien tenga licencia esos 3 días
               const diasNav = [`${anioActual}-12-23`, `${anioActual}-12-24`, `${anioActual}-12-25`];
               const diasAn = [`${anioActual}-12-30`, `${anioActual}-12-31`, `${anioActual+1}-01-01`];
-              const licenciaEn = (cuenta, quien, dias) => solicitudes.some(s =>
-                s.estado !== "rechazada" && s.nombre.trim().toLowerCase() === cuenta && s.quien === quien &&
-                dateRange(s.desde, s.hasta).some(d => dias.includes(d))
-              );
+              // Tiene que tener licencia los 3 días completos (puede ser en una o varias licencias)
+              const licenciaEn = (cuenta, quien, dias) => {
+                const diasConLicencia = new Set(solicitudes
+                  .filter(s => s.estado !== "rechazada" && s.nombre.trim().toLowerCase() === cuenta && s.quien === quien)
+                  .flatMap(s => dateRange(s.desde, s.hasta)));
+                return dias.every(d => diasConLicencia.has(d));
+              };
               for (const [cuenta, miembros] of Object.entries(CUENTAS_COMPARTIDAS)) {
                 for (const m of miembros) {
                   if (licenciaEn(cuenta, m, diasNav)) pNav.push(m);
